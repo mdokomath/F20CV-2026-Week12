@@ -289,3 +289,6 @@ dkms.conf
 Makefile
 Makefile.coq*
 Makefile.conf
+
+# specifially for this project
+ocaml/*
