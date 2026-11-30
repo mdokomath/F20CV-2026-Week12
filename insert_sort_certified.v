@@ -62,7 +62,8 @@ Qed.
 (* Sort implemented in a fully specified way.
    The return value is the sorted permutation of the input.
 *)
-Program Fixpoint sort (xs : list nat) : {zs : list nat | Sorted zs ∧ Permutation xs zs} :=
+Program Fixpoint sort (xs : list nat) 
+                 : {zs : list nat | Sorted zs ∧ Permutation xs zs} :=
   match xs with
   | [] => []
   | y :: ys => insert y (sort ys) _
