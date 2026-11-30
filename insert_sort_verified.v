@@ -7,6 +7,22 @@ Require Import helper_lemmas.
 
 Set Default Goal Selector "!".
 
+
+Fixpoint insert (x : nat) (ys : list nat) :=
+  match ys with
+  | [] => [x]
+  | y :: ys' => match (x <=? y) with
+               | true => x :: ys
+               | false => y :: insert x ys'
+               end
+  end.
+
+Fixpoint sort (xs : list nat) :=
+  match xs with
+  | [] => []
+  | y :: ys => insert y (sort ys)
+  end.
+
 (* Expressing sortedness of a list of naturals via the ForallOrdPairs predicate. *)
 Definition Sorted (xs : list nat) := ForallOrdPairs le xs.
 
@@ -24,29 +40,19 @@ Definition is_sorting_algorithm (f : list nat → list nat) :=
    https://rocq-prover.org/doc/V9.1.0/stdlib/Stdlib.Sorting.Permutation.html
 *)
   
-Fixpoint insert (x : nat) (ys : list nat) :=
-  match ys with
-  | [] => [x]
-  | y :: ys => match (x <=? y) with
-               | true => x :: y :: ys
-               | false => y :: insert x ys
-               end
-  end.
-
-Fixpoint sort (xs : list nat) :=
-  match xs with
-  | [] => []
-  | y :: ys => insert y (sort ys)
-  end.
- 
-Lemma Permutation_insert (x : nat) (ys : list nat): Permutation (x :: ys) (insert x ys).
+Lemma Permutation_insert (x : nat) (ys : list nat): 
+  Permutation (x :: ys) (insert x ys).
 Proof.
   induction ys; simpl.
   - now constructor.
-  - destruct (x <=? a); eauto using Permutation_refl, Permutation_trans, perm_swap, perm_skip.
+  - destruct (x <=? a); 
+    eauto using Permutation_refl, Permutation_trans, perm_swap, perm_skip.
 Qed. 
  
-Lemma Sorted_insert (x : nat) (ys : list nat) (SORT: Sorted ys): Sorted (insert x ys).
+ Print Permutation_insert. 
+ 
+Lemma Sorted_insert (x : nat) (ys : list nat) (SORT: Sorted ys): 
+  Sorted (insert x ys).
 Proof.
   induction ys; simpl.
   - now constructor.
@@ -58,7 +64,8 @@ Proof.
       constructor.
       * rewrite <- Permutation_insert.
         constructor; [assumption | ].
-        apply (ForallOrdPairs_Forall Nat.le_trans _ _ (Nat.le_refl _)) in SORT.
+        apply (ForallOrdPairs_Forall Nat.le_trans _ _ (Nat.le_refl _)) 
+          in SORT.
         now inversion SORT.
       * apply IHys. 
         now inversion SORT.
